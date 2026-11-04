@@ -41,7 +41,7 @@ Extract the entire ZIP to a permanent location before setup. Do not run files in
 
 ### 1. Enter three installation folders
 
-Double-click **`Setup.cmd`** in the main folder. Enter the following in the PowerShell window:
+Double-click **`Setup.cmd`** in the main folder. Choose 1 (English), 2 (繁體中文), or 3 (简体中文), then enter the following folders:
 
 | Item | Example absolute path | How to identify the folder |
 | --- | --- | --- |

@@ -12,7 +12,7 @@ internal static class Program
         {
             if(args.SequenceEqual(new[]{"--self-test"})){OfflineTests.Run();return 0;}
             if(args.Length==0||args.SequenceEqual(new[]{"--help"})){Help();return 0;}
-            if(args.SequenceEqual(new[]{"setup"})){Setup();return 0;}
+            if(args.Length is 1 or 2 && args[0]=="setup"){SetupText.Select(args.Length==2?args[1]:"zh-TW");Setup();return 0;}
             if(args.SequenceEqual(new[]{"guide"})){Guide();return 0;}
             if(args.SequenceEqual(new[]{"bridge"})){WindowsHost.Bridge();return 0;}
             if(args.SequenceEqual(new[]{"command"})){Console.WriteLine(Settings.BridgeCommand(Environment.ProcessPath!));return 0;}
@@ -46,7 +46,7 @@ internal static class Program
         catch(Exception error)
         {
             string message=error is OperationCanceledException && args.FirstOrDefault() is "start" or "bridge"?"協同等待逾時，已停止；不會延遲建立遊戲。":error.Message;
-            Console.Error.WriteLine("已停止："+message);
+            Console.Error.WriteLine(SetupText.T("已停止：","Stopped: ","已停止：")+(args.FirstOrDefault()=="setup"?SetupText.Error(error):message));
             // XXMI 的 CUSTOM 會隱藏 stdout/stderr；錯誤仍留在本版本機日誌。
             if(args.Length>0&&args[0] is "start" or "bridge")
             {
@@ -59,24 +59,24 @@ internal static class Program
     private static void Help()=>Console.WriteLine("GugaLauncher C# 協同原型\nsetup：只保存本版位置並顯示 XXMI 設定說明\nguide：顯示逐步設定說明\ncommand：顯示要貼入「启动命令」的整行文字\ncheck：唯讀檢查，不啟動程序\n--self-test：離線假宿主測試\nstart --live：前置防重複檢查後呼叫原版 XXMI\nbridge：僅供本次 XXMI 回呼，不可直接使用\n請勿直接按原版 XXMI 啟動鈕繞過前置入口。原版自身的關閉遊戲行為未修改。");
     private static void Setup()
     {
-        ConsoleGuide.Write("GugaEFMI | 首次設定",ConsoleColor.Cyan);
-        ConsoleGuide.Write("[1/3] 指定三個安裝資料夾",ConsoleColor.Cyan);
-        Console.WriteLine("請輸入資料夾，不是 .exe；可貼上含雙引號的路徑。Enter 留空取消。\n");
+        ConsoleGuide.Write(SetupText.T("GugaEFMI | 首次設定","GugaEFMI | First-time setup","GugaEFMI | 首次设置"),ConsoleColor.Cyan);
+        ConsoleGuide.Write(SetupText.T("[1/3] 指定三個安裝資料夾","[1/3] Select three installation folders","[1/3] 指定三个安装文件夹"),ConsoleColor.Cyan);
+        Console.WriteLine(SetupText.T("請輸入資料夾，不是 .exe；可貼上含雙引號的路徑。Enter 留空取消。\n","Enter folder paths, not .exe files. Quoted paths are accepted. Press Enter on a blank line to cancel.\n","请输入文件夹路径，而不是 .exe 文件。可粘贴带双引号的路径。直接按 Enter 可取消。\n"));
         string Folder(string label,string example)
         {
             ConsoleGuide.Write("\n"+label,ConsoleColor.Yellow);
-            Console.WriteLine("範例："+example+"（僅示意，請輸入自己的實際安裝位置）");
-            ConsoleGuide.Write("實際資料夾：",ConsoleColor.Yellow,false);string text=Console.ReadLine()?.Trim().Trim('"')??"";
-            if(text.Length==0)throw new InvalidOperationException("已取消設定。");
+            Console.WriteLine(SetupText.T("範例：","Example: ","示例：")+example+SetupText.T("（僅示意，請輸入自己的實際安裝位置）"," (example only; enter your own installation path)","（仅供参考，请输入自己的实际安装位置）"));
+            ConsoleGuide.Write(SetupText.T("實際資料夾：","Your folder: ","实际文件夹："),ConsoleColor.Yellow,false);string text=Console.ReadLine()?.Trim().Trim('"')??"";
+            if(text.Length==0)throw new InvalidOperationException(SetupText.T("已取消設定。","Setup cancelled.","已取消设置。"));
             return Path.GetFullPath(text);
         }
-        var settings=new Settings(Folder("① XXMI 根目錄（內含 Resources 資料夾）",@"C:\XXMI Launcher"),Folder("② Endfield 目錄（內含 Endfield.exe）",@"C:\Arknights Endfield"),Folder("③ GRYPHLINK 目錄（內含 Launcher.exe）",@"C:\GRYPHLINK"));
+        var settings=new Settings(Folder(SetupText.T("① XXMI 根目錄（內含 Resources 資料夾）","① XXMI root folder (contains Resources)","① XXMI 根目录（包含 Resources 文件夹）"),@"C:\XXMI Launcher"),Folder(SetupText.T("② Endfield 目錄（內含 Endfield.exe）","② Endfield folder (contains Endfield.exe)","② Endfield 目录（包含 Endfield.exe）"),@"C:\Arknights Endfield"),Folder(SetupText.T("③ GRYPHLINK 目錄（內含 Launcher.exe）","③ GRYPHLINK folder (contains Launcher.exe)","③ GRYPHLINK 目录（包含 Launcher.exe）"),@"C:\GRYPHLINK"));
         settings.ValidateFiles();_=settings.Command;
         // 不修改 XXMI；重設時只備份自己的設定，避免覆蓋使用者原有資料。
         if(File.Exists(Settings.FilePath))
             File.Copy(Settings.ExistingFile(Settings.FilePath),Settings.FilePath+".backup-"+Guid.NewGuid().ToString("N"));
         File.WriteAllText(Settings.FilePath,JsonSerializer.Serialize(settings,new JsonSerializerOptions{WriteIndented=true,IgnoreReadOnlyProperties=true}),new UTF8Encoding(false));
-        ConsoleGuide.Write("\n三個路徑已儲存。接著請在 XXMI 介面設定。",ConsoleColor.Green);
+        ConsoleGuide.Write(SetupText.T("\n三個路徑已儲存。接著請在 XXMI 介面設定。","\nPaths saved. Next, configure XXMI.","\n三个路径已保存。接下来请在 XXMI 中设置。"),ConsoleColor.Green);
         Guide();
         ReviewSetup(Console.In,Console.Out,()=>
         {
@@ -91,14 +91,14 @@ internal static class Program
     {
         while(true)
         {
-            ConsoleGuide.Write("\n按 Enter 檢查設定；輸入 Q 取消：",ConsoleColor.Yellow,output:output);
+            ConsoleGuide.Write(SetupText.T("\n按 Enter 檢查設定；輸入 Q 取消：","\nPress Enter to check the settings, or type Q to cancel: ","\n按 Enter 检查设置，或输入 Q 取消："),ConsoleColor.Yellow,output:output);
             string? answer=input.ReadLine();
             if(answer is null || answer.Trim().Equals("Q",StringComparison.OrdinalIgnoreCase))
-                throw new OperationCanceledException("已取消檢查，已儲存的路徑會保留。");
+                throw new OperationCanceledException(SetupText.T("已取消檢查，已儲存的路徑會保留。","Check cancelled. Your saved paths have been kept.","已取消检查，已保存的路径会保留。"));
             try{validate();}
-            catch(Exception error) when(error is InvalidOperationException or InvalidDataException or IOException or UnauthorizedAccessException or JsonException or KeyNotFoundException)
-            {ConsoleGuide.Write("尚未完成："+error.Message,ConsoleColor.Red,output:output);continue;}
-            ConsoleGuide.Write("OK，基本設定檢查通過。接著會建立 GugaEFMI 捷徑。",ConsoleColor.Green,output:output);
+            catch(Exception error) when(error is InvalidOperationException or InvalidDataException or IOException or UnauthorizedAccessException or JsonException or KeyNotFoundException or FormatException or ArgumentException)
+            {ConsoleGuide.Write(SetupText.T("尚未完成：","Check failed: ","尚未完成：")+SetupText.Error(error),ConsoleColor.Red,output:output);continue;}
+            ConsoleGuide.Write(SetupText.T("OK，基本設定檢查通過。接著會建立 GugaEFMI 捷徑。","OK, setup checks passed. The GugaEFMI shortcut will now be created.","OK，基本设置检查通过。接下来将创建 GugaEFMI 快捷方式。"),ConsoleColor.Green,output:output);
             return;
         }
     }
@@ -106,5 +106,3 @@ internal static class Program
     /// <summary>顯示與目前執行檔位置一致的命令及彩色首次設定指引。</summary>
     private static void Guide()=>ConsoleGuide.Show(Settings.BridgeCommand(Environment.ProcessPath!));
 }
-
-

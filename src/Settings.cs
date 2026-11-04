@@ -12,24 +12,24 @@ internal sealed record Settings(string XxmiFolder, string GameFolder, string Off
         .Select(p => (Path:p, Version:Version.TryParse(Path.GetFileName(p),out var v)?v:null))
         .Where(p=>p.Version is not null && File.Exists(Path.Combine(p.Path,"Games.exe")))
         .OrderByDescending(p=>p.Version).Select(p=>ExistingFile(Path.Combine(p.Path,"Games.exe"))).FirstOrDefault()
-        ?? throw new InvalidDataException("找不到官方版本資料夾中的 Games.exe。");
+        ?? throw new InvalidDataException(SetupText.T("找不到官方版本資料夾中的 Games.exe。","Games.exe was not found in the official launcher's version folders.","在官方启动器的版本文件夹中找不到 Games.exe。"));
     public static Settings Load() => JsonSerializer.Deserialize<Settings>(File.ReadAllText(ExistingFile(FilePath)))
-        ?? throw new InvalidDataException("請先執行 Setup.cmd。");
+        ?? throw new InvalidDataException(SetupText.T("請先執行 Setup.cmd。","Run Setup.cmd first.","请先运行 Setup.cmd。"));
     public void ValidateFiles(){ _=XxmiExe;_=GameExe;_=LauncherExe;_=OfficialExe; }
     /// <summary>拒絕重新解析點，不將使用者路徑拼入 shell 命令。</summary>
     public static string ExistingFile(string path)
     {
         path=Path.GetFullPath(path);
-        if(!File.Exists(path)) throw new FileNotFoundException("找不到必要檔案："+path,path);
+        if(!File.Exists(path)) throw new FileNotFoundException(SetupText.T("找不到必要檔案：","Required file not found: ","找不到必要文件：")+path,path);
         for(string? p=path;p is not null;p=Path.GetDirectoryName(p))
-            if((File.GetAttributes(p)&FileAttributes.ReparsePoint)!=0) throw new InvalidDataException("不接受連結路徑："+p);
+            if((File.GetAttributes(p)&FileAttributes.ReparsePoint)!=0) throw new InvalidDataException(SetupText.T("不接受連結路徑：","Linked paths are not supported: ","不支持链接路径：")+p);
         return path;
     }
     /// <summary>CUSTOM 經 cmd 解釋，拒絕有環境展開或特殊 shell 字元的程式位置。</summary>
     public static string BridgeCommand(string exe)
     {
         if(exe.IndexOfAny(['%','!','^','&','|','<','>','\r','\n','"'])>=0)
-            throw new InvalidDataException("協同工具路徑含特殊 shell 字元，請改放一般資料夾。");
+            throw new InvalidDataException(SetupText.T("協同工具路徑含特殊 shell 字元，請改放一般資料夾。","The coordinator path contains shell metacharacters. Move the tool to a folder with a simpler name.","协同工具的路径包含特殊 shell 字符，请将工具放入普通文件夹。"));
         return '"'+exe+"\" bridge";
     }
     public string Command => BridgeCommand(Environment.ProcessPath!);
@@ -40,19 +40,18 @@ internal sealed record Settings(string XxmiFolder, string GameFolder, string Off
         var root=doc.RootElement;var imp=root.GetProperty("Importers").GetProperty("EFMI").GetProperty("Importer");
         string Read(string key)=>imp.GetProperty(key).GetString()??"";
         if(root.GetProperty("Launcher").GetProperty("auto_update").GetBoolean())
-            throw new InvalidDataException("原型需要先在 XXMI 關閉自動更新，避免受測版本在協同途中改變。");
+            throw new InvalidDataException(SetupText.T("原型需要先在 XXMI 關閉自動更新，避免受測版本在協同途中改變。","Turn off automatic updates in XXMI so the version cannot change during startup.","请先在 XXMI 中关闭自动更新，避免启动时版本发生变化。"));
         if(Read("game_launch")!="CUSTOM" || Read("start_method")!="NATIVE" || Read("xxmi_dll_inject_mode")!="DIRECT")
-            throw new InvalidDataException("請依 Instructions.cmd 設定：「通用」的「游戏启动」=自定义、「启动方式」=Native；「EFMI」的「XXMI DLL 注入模式」=注入。启动方式僅在暫選「直接」時顯示。");
+            throw new InvalidDataException(SetupText.T("請依 Instructions.cmd 設定：「通用」的「游戏启动」=自定义、「启动方式」=Native；「EFMI」的「XXMI DLL 注入模式」=注入。启动方式僅在暫選「直接」時顯示。","Under General, set Game launch to Custom and the launch method to Native (visible only when Direct is selected). Under EFMI, set XXMI DLL injection mode to Direct.","请在“通用”中将“游戏启动”设为“自定义”、“启动方式”设为 Native（仅暂选“直接”时可见）；在 EFMI 中将“XXMI DLL 注入模式”设为“注入”。"));
         if(Read("custom_launch")!=Command || string.IsNullOrWhiteSpace(Read("custom_launch_signature")))
-            throw new InvalidDataException("請將 Instructions.cmd 顯示的完整命令貼到「通用」→「启动命令」，包含雙引號與 bridge；完成後正常退出 XXMI 再檢查。");
+            throw new InvalidDataException(SetupText.T("請將 Instructions.cmd 顯示的完整命令貼到「通用」→「启动命令」，包含雙引號與 bridge；完成後正常退出 XXMI 再檢查。","Paste the full command shown above or by Instructions.cmd into General → Launch command, including the quotes and bridge. Exit XXMI normally and check again.","将上方或 Instructions.cmd 显示的完整命令粘贴到“通用”→“启动命令”，包括双引号和 bridge；正常退出 XXMI 后再次检查。"));
         if(!Path.GetFullPath(Read("game_folder")).Equals(Path.GetFullPath(GameFolder),StringComparison.OrdinalIgnoreCase))
-            throw new InvalidDataException("XXMI 遊戲資料夾與協同設定不符。");
-        if(imp.GetProperty("process_timeout").GetInt32()<60) throw new InvalidDataException("請將「通用」→「游戏进程启动等待超时」設為 60 或更大。");
+            throw new InvalidDataException(SetupText.T("XXMI 遊戲資料夾與協同設定不符。","The XXMI game folder does not match the folder entered during setup.","XXMI 游戏文件夹与协同工具的设置不一致。"));
+        if(imp.GetProperty("process_timeout").GetInt32()<60) throw new InvalidDataException(SetupText.T("請將「通用」→「游戏进程启动等待超时」設為 60 或更大。","Under General, set the game process startup timeout to at least 60 seconds.","请将“通用”→“游戏进程启动等待超时”设为 60 秒或更长。"));
         foreach(string key in new[]{"run_pre_launch_enabled","run_post_load_enabled","extra_libraries_enabled"})
             if(imp.TryGetProperty(key,out var value)&&value.ValueKind==JsonValueKind.True)
-                throw new InvalidDataException("原型請先在 XXMI 關閉額外命令／DLL："+key);
+                throw new InvalidDataException(SetupText.T("原型請先在 XXMI 關閉額外命令／DLL：","Disable this extra command or DLL option in XXMI: ","请先在 XXMI 中关闭额外命令或 DLL 选项：")+key);
         string version=System.Diagnostics.FileVersionInfo.GetVersionInfo(XxmiExe).FileVersion??"";
-        if(version!="2.4.9.0") throw new InvalidDataException("目前原型僅核對 XXMI 2.4.9.0，其他版本需重新評估。");
+        if(version!="2.4.9.0") throw new InvalidDataException(SetupText.T("目前原型僅核對 XXMI 2.4.9.0，其他版本需重新評估。","This version has only been verified with XXMI 2.4.9.0.","当前版本仅验证过 XXMI 2.4.9.0。"));
     }
 }
-
