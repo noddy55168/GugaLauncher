@@ -19,7 +19,7 @@ internal sealed class WindowsHost(Settings settings) : ICoordinatorHost, IDispos
     public static void RejectNamed(string name)
     {
         var processes=Process.GetProcessesByName(name);
-        try {if(processes.Length!=0) throw new InvalidOperationException($"{name} 已在執行，已停止；不會重啟或終止它。");}
+        try {if(processes.Length!=0) throw new InvalidOperationException(name+SetupText.T(" 已在執行，已停止；不會重啟或終止它。"," is already running. Setup or startup stopped without restarting or terminating it."," 已在运行，操作已停止；不会重启或终止该进程。"));}
         finally{foreach(var process in processes)process.Dispose();}
     }
     public void RejectExistingGame()=>RejectNamed("Endfield");
