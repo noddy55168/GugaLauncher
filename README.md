@@ -55,24 +55,24 @@ Pressing Enter with an empty path cancels setup. Once all three paths pass the f
 
 ### 2. Configure XXMI as instructed
 
-Keep the setup window open. Open XXMI, select **EFMI**, and open the gear icon **Settings (“设置”)**. The Chinese labels below match the XXMI interface used for this release; English descriptions explain their meaning.
+Keep the setup window open. Open XXMI, select **EFMI**, and open **Settings** (gear icon). The labels below match the English interface in XXMI Launcher 2.4.9.
 
-Under **General (“通用”) → Launch settings (“启动设置”)**:
+Under **General → Launch Settings**:
 
-1. Temporarily set game launch (“游戏启动”) to Direct (“直接”).
-2. Set the launch method (“启动方式”) that appears to **Native**.
-3. Change game launch back to **Custom (“自定义”)**. The launch-method field will disappear; this is expected.
-4. Paste the **entire command shown by the GugaLauncher setup window** into the launch-command field (“启动命令”). Keep the quotation marks and the final `bridge` argument. Do not substitute `Start.cmd` or `XXMI Launcher.exe`.
-5. Set the game-process launch timeout (“游戏进程启动等待超时”) to **60 seconds or more**.
-6. Leave the custom game-process executable name (“自定义游戏进程可执行文件名称”) **unchecked**, retaining `Endfield.exe`.
+1. Temporarily set **Game Launch** to **Direct**.
+2. Set **Game Executable Run Method** to **Native**.
+3. Change **Game Launch** back to **Custom**. **Game Executable Run Method** will disappear; this is expected.
+4. Paste the **entire command shown by the GugaLauncher setup window** into **Launch Command**. Keep the quotation marks and the final `bridge` argument. Do not substitute `Start.cmd` or `XXMI Launcher.exe`.
+5. Set **Game Process Launch Wait Timeout** to **60 seconds or more**.
+6. Leave **Custom Game Process Executable Name** **unchecked**, retaining `Endfield.exe`.
 
 Configure the other tabs as follows:
 
 | Tab | Field | Required setting |
 | --- | --- | --- |
-| EFMI | XXMI DLL injection mode (“XXMI DLL 注入模式”) | Injection (“注入”; Direct in English) |
-| Launcher (“启动器”) | Automatic updates (“自动更新”) | Uncheck |
-| Advanced (“高级”) | Pre-launch command, post-load command, injection libraries (“启动前命令”, “加载后命令”, “注入库”) | Disable; existing text does not need to be deleted |
+| EFMI | XXMI DLL Injection Mode | **Direct** |
+| Launcher | Auto Update | Uncheck |
+| Advanced | Pre-Launch Command, Post-Load Command, Inject Libraries | Disable; existing text does not need to be deleted |
 
 XXMI's game folder must match the folder entered in step 1. These are the current compatibility requirements. GugaLauncher does not modify XXMI's settings for you.
 
@@ -92,7 +92,7 @@ The shortcut icon comes from your installed XXMI. If it cannot be found, setup r
 
 - Settings are retained; you do not need to run Setup each time.
 - Official GRYPHLINK may remain open. If it is not running, the tool attempts to start it. Complete any official login or update requirements first.
-- Use **GugaEFMI** to enter this coordinated workflow. The original XXMI can manage settings, but its launch button and the original EFMI Quick Start do not establish the prerequisite session required by this release.
+- Use **GugaEFMI** to enter this coordinated workflow. The original XXMI can manage settings, but its **Start** button and the original EFMI Quick Start do not establish the prerequisite session required by this release.
 - If an existing game or XXMI process is detected, the tool stops and reports it instead of forcibly ending it.
 
 ### Why do PowerShell windows and an administrator prompt appear?
@@ -117,7 +117,7 @@ Official references: [Windows UAC](https://learn.microsoft.com/en-us/windows/sec
 | --- | --- |
 | Required files not found | Check the folder characteristics in step 1; do not select an executable or the wrong folder level |
 | XXMI or the game is already running | Exit normally before retrying; avoid repeated clicks |
-| Prerequisite check session is missing | Use this release's GugaEFMI, not `bridge` directly, the original launch button, or the original Quick Start |
+| Prerequisite check session is missing | Use this release's GugaEFMI, not `bridge` directly, the original **Start** button, or the original Quick Start |
 | Settings validation fails | Correct the reported fields, save and exit XXMI, then press Enter in the original setup window |
 | Official launcher is not ready | Complete official login or updates, then retry; do not alter process permissions or disable protection |
 | Need the setup command again | Run `Instructions.cmd`; it generates the command for the current program location |

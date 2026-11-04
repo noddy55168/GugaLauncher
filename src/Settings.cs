@@ -40,17 +40,17 @@ internal sealed record Settings(string XxmiFolder, string GameFolder, string Off
         var root=doc.RootElement;var imp=root.GetProperty("Importers").GetProperty("EFMI").GetProperty("Importer");
         string Read(string key)=>imp.GetProperty(key).GetString()??"";
         if(root.GetProperty("Launcher").GetProperty("auto_update").GetBoolean())
-            throw new InvalidDataException(SetupText.T("原型需要先在 XXMI 關閉自動更新，避免受測版本在協同途中改變。","Turn off automatic updates in XXMI so the version cannot change during startup.","请先在 XXMI 中关闭自动更新，避免启动时版本发生变化。"));
+            throw new InvalidDataException(SetupText.T("原型需要先在 XXMI 關閉自動更新，避免受測版本在協同途中改變。","Uncheck Auto Update under Launcher so the version cannot change during startup.","请先在 XXMI 中关闭自动更新，避免启动时版本发生变化。"));
         if(Read("game_launch")!="CUSTOM" || Read("start_method")!="NATIVE" || Read("xxmi_dll_inject_mode")!="DIRECT")
-            throw new InvalidDataException(SetupText.T("請依 Instructions.cmd 設定：「通用」的「游戏启动」=自定义、「启动方式」=Native；「EFMI」的「XXMI DLL 注入模式」=注入。启动方式僅在暫選「直接」時顯示。","Under General, set Game launch to Custom and the launch method to Native (visible only when Direct is selected). Under EFMI, set XXMI DLL injection mode to Direct.","请在“通用”中将“游戏启动”设为“自定义”、“启动方式”设为 Native（仅暂选“直接”时可见）；在 EFMI 中将“XXMI DLL 注入模式”设为“注入”。"));
+            throw new InvalidDataException(SetupText.T("請依 Instructions.cmd 設定：「通用」的「游戏启动」=自定义、「启动方式」=Native；「EFMI」的「XXMI DLL 注入模式」=注入。启动方式僅在暫選「直接」時顯示。","Under General → Launch Settings, temporarily set Game Launch to Direct, set Game Executable Run Method to Native, then switch Game Launch back to Custom. Under EFMI, set XXMI DLL Injection Mode to Direct.","请在“通用”中将“游戏启动”设为“自定义”、“启动方式”设为 Native（仅暂选“直接”时可见）；在 EFMI 中将“XXMI DLL 注入模式”设为“注入”。"));
         if(Read("custom_launch")!=Command || string.IsNullOrWhiteSpace(Read("custom_launch_signature")))
-            throw new InvalidDataException(SetupText.T("請將 Instructions.cmd 顯示的完整命令貼到「通用」→「启动命令」，包含雙引號與 bridge；完成後正常退出 XXMI 再檢查。","Paste the full command shown above or by Instructions.cmd into General → Launch command, including the quotes and bridge. Exit XXMI normally and check again.","将上方或 Instructions.cmd 显示的完整命令粘贴到“通用”→“启动命令”，包括双引号和 bridge；正常退出 XXMI 后再次检查。"));
+            throw new InvalidDataException(SetupText.T("請將 Instructions.cmd 顯示的完整命令貼到「通用」→「启动命令」，包含雙引號與 bridge；完成後正常退出 XXMI 再檢查。","Paste the full command shown above or by Instructions.cmd into General → Launch Settings → Launch Command, including the quotes and bridge. Exit XXMI normally and check again.","将上方或 Instructions.cmd 显示的完整命令粘贴到“通用”→“启动命令”，包括双引号和 bridge；正常退出 XXMI 后再次检查。"));
         if(!Path.GetFullPath(Read("game_folder")).Equals(Path.GetFullPath(GameFolder),StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException(SetupText.T("XXMI 遊戲資料夾與協同設定不符。","The XXMI game folder does not match the folder entered during setup.","XXMI 游戏文件夹与协同工具的设置不一致。"));
-        if(imp.GetProperty("process_timeout").GetInt32()<60) throw new InvalidDataException(SetupText.T("請將「通用」→「游戏进程启动等待超时」設為 60 或更大。","Under General, set the game process startup timeout to at least 60 seconds.","请将“通用”→“游戏进程启动等待超时”设为 60 秒或更长。"));
+        if(imp.GetProperty("process_timeout").GetInt32()<60) throw new InvalidDataException(SetupText.T("請將「通用」→「游戏进程启动等待超时」設為 60 或更大。","Under General → Launch Settings, set Game Process Launch Wait Timeout to at least 60 seconds.","请将“通用”→“游戏进程启动等待超时”设为 60 秒或更长。"));
         foreach(string key in new[]{"run_pre_launch_enabled","run_post_load_enabled","extra_libraries_enabled"})
             if(imp.TryGetProperty(key,out var value)&&value.ValueKind==JsonValueKind.True)
-                throw new InvalidDataException(SetupText.T("原型請先在 XXMI 關閉額外命令／DLL：","Disable this extra command or DLL option in XXMI: ","请先在 XXMI 中关闭额外命令或 DLL 选项：")+key);
+                throw new InvalidDataException(SetupText.T("原型請先在 XXMI 關閉額外命令／DLL：","Under Advanced, uncheck "+ (key switch {"run_pre_launch_enabled"=>"Pre-Launch Command", "run_post_load_enabled"=>"Post-Load Command", _=>"Inject Libraries"})+". Setting: ","请先在 XXMI 中关闭额外命令或 DLL 选项：")+key);
         string version=System.Diagnostics.FileVersionInfo.GetVersionInfo(XxmiExe).FileVersion??"";
         if(version!="2.4.9.0") throw new InvalidDataException(SetupText.T("目前原型僅核對 XXMI 2.4.9.0，其他版本需重新評估。","This version has only been verified with XXMI 2.4.9.0.","当前版本仅验证过 XXMI 2.4.9.0。"));
     }

@@ -18,19 +18,19 @@ internal static class ConsoleGuide
     {
         Write(SetupText.T("\n[2/3] 在 XXMI 完成設定","\n[2/3] Configure XXMI","\n[2/3] 在 XXMI 中完成设置"),ConsoleColor.Cyan);
         Console.WriteLine(SetupText.T("選擇 EFMI → 齒輪「设置」。請依下列頁籤調整：\n","Select EFMI and open Settings (gear icon). Configure these tabs:\n","选择 EFMI，点击齿轮打开“设置”。请按以下标签页调整：\n"));
-        Write(SetupText.T("通用 → 启动设置","General → Launch settings","通用 → 启动设置"),ConsoleColor.Cyan);
-        Console.WriteLine(SetupText.T("  先將「游戏启动」暫選「直接」，把「启动方式」設為 Native。","  Temporarily set Game launch to Direct, then set the launch method to Native.","  先将“游戏启动”暂时设为“直接”，再将“启动方式”设为 Native。"));
-        Write(SetupText.T("  再將「游戏启动」改回「自定义」。Native 欄位隨後隱藏，屬正常。","  Switch Game launch back to Custom. The Native field will be hidden; this is expected.","  再将“游戏启动”改回“自定义”。此时 Native 字段会隐藏，这是正常现象。"),ConsoleColor.Yellow);
-        Console.WriteLine(SetupText.T("  「启动命令」貼上下面整行（保留雙引號與最後的 bridge）：\n","  Paste the entire line below into Launch command, including the quotes and the final word bridge:\n","  将下面一整行粘贴到“启动命令”，保留双引号和末尾的 bridge：\n"));
+        Write(SetupText.T("通用 → 启动设置","General → Launch Settings","通用 → 启动设置"),ConsoleColor.Cyan);
+        Console.WriteLine(SetupText.T("  先將「游戏启动」暫選「直接」，把「启动方式」設為 Native。","  Temporarily set Game Launch to Direct, then set Game Executable Run Method to Native.","  先将“游戏启动”暂时设为“直接”，再将“启动方式”设为 Native。"));
+        Write(SetupText.T("  再將「游戏启动」改回「自定义」。Native 欄位隨後隱藏，屬正常。","  Switch Game Launch back to Custom. Game Executable Run Method will be hidden; this is expected.","  再将“游戏启动”改回“自定义”。此时 Native 字段会隐藏，这是正常现象。"),ConsoleColor.Yellow);
+        Console.WriteLine(SetupText.T("  「启动命令」貼上下面整行（保留雙引號與最後的 bridge）：\n","  Paste the entire line below into Launch Command, including the quotes and the final word bridge:\n","  将下面一整行粘贴到“启动命令”，保留双引号和末尾的 bridge：\n"));
         Write(command,ConsoleColor.Yellow);
-        Console.WriteLine(SetupText.T("\n  「游戏进程启动等待超时」：60 或更大（秒）。","\n  Set the game process startup timeout to at least 60 seconds.","\n  将“游戏进程启动等待超时”设为 60 秒或更长。"));
-        Console.WriteLine(SetupText.T("  「自定义游戏进程可执行文件名称」：不勾選，保留 Endfield.exe。\n","  Leave the custom game process executable name unchecked and keep Endfield.exe.\n","  不要勾选“自定义游戏进程可执行文件名称”，保留 Endfield.exe。\n"));
+        Console.WriteLine(SetupText.T("\n  「游戏进程启动等待超时」：60 或更大（秒）。","\n  Set Game Process Launch Wait Timeout to at least 60 seconds.","\n  将“游戏进程启动等待超时”设为 60 秒或更长。"));
+        Console.WriteLine(SetupText.T("  「自定义游戏进程可执行文件名称」：不勾選，保留 Endfield.exe。\n","  Leave Custom Game Process Executable Name unchecked and keep Endfield.exe.\n","  不要勾选“自定义游戏进程可执行文件名称”，保留 Endfield.exe。\n"));
         Write("EFMI",ConsoleColor.Cyan);
-        Console.WriteLine(SetupText.T("  「XXMI DLL 注入模式」：選「注入」（英文 Direct）。\n","  Set XXMI DLL injection mode to Direct.\n","  将“XXMI DLL 注入模式”设为“注入”（Direct）。\n"));
+        Console.WriteLine(SetupText.T("  「XXMI DLL 注入模式」：選「注入」（英文 Direct）。\n","  Set XXMI DLL Injection Mode to Direct.\n","  将“XXMI DLL 注入模式”设为“注入”（Direct）。\n"));
         Write(SetupText.T("启动器","Launcher","启动器"),ConsoleColor.Cyan);
-        Console.WriteLine(SetupText.T("  取消勾選「自动更新」。\n","  Turn off automatic updates.\n","  取消勾选“自动更新”。\n"));
+        Console.WriteLine(SetupText.T("  取消勾選「自动更新」。\n","  Uncheck Auto Update.\n","  取消勾选“自动更新”。\n"));
         Write(SetupText.T("高级","Advanced","高级"),ConsoleColor.Cyan);
-        Console.WriteLine(SetupText.T("  取消啟用「启动前命令」「加载后命令」「注入库」；不用刪除原有文字。\n","  Disable the pre-launch command, post-load command, and extra libraries. You can keep their existing values.\n","  关闭“启动前命令”“加载后命令”和“注入库”，无需删除已有内容。\n"));
+        Console.WriteLine(SetupText.T("  取消啟用「启动前命令」「加载后命令」「注入库」；不用刪除原有文字。\n","  Uncheck Pre-Launch Command, Post-Load Command, and Inject Libraries. You can keep their existing values.\n","  关闭“启动前命令”“加载后命令”和“注入库”，无需删除已有内容。\n"));
         Write(SetupText.T("啟動時會看到什麼？","What to expect at startup","启动时会看到什么？"),ConsoleColor.Cyan);
         Console.WriteLine(SetupText.T("  UAC 管理員提示：本機協同需要權限存取官方程序，這是預期的提權流程。","  Windows may show a UAC prompt: the coordinator needs administrator access to the official launcher process.","  Windows 可能显示 UAC 管理员提示：协同工具需要管理员权限才能访问官方启动器进程。"));
         Console.WriteLine(SetupText.T("  可能短暫看到兩個視窗：一般視窗交接給管理員視窗，交接後即關閉。","  Two windows may appear briefly while control passes to the administrator window.","  普通窗口将控制权交给管理员窗口时，可能会短暂出现两个窗口。"));
@@ -43,6 +43,6 @@ internal static class ConsoleGuide
         Write(SetupText.T("  不需要停用防毒或加入整個磁碟排除。","  You do not need to disable antivirus or exclude an entire drive.","  无需关闭杀毒软件或将整个磁盘加入排除列表。"),ConsoleColor.Yellow);
         Write(SetupText.T("\n[3/3] 回到這裡檢查","\n[3/3] Return here to check the settings","\n[3/3] 返回此窗口检查"),ConsoleColor.Cyan);
         Console.WriteLine(SetupText.T("關閉設定視窗並正常退出 XXMI（包含系統匣），再回此視窗按 Enter。","Close Settings and fully exit XXMI, including its system tray icon. Return here and press Enter.","关闭设置窗口并正常退出 XXMI（包括系统托盘），然后返回此窗口按 Enter。"));
-        Console.WriteLine(SetupText.T("通過後自動建立 GugaEFMI 捷徑。日常使用 GugaEFMI，不直接按 XXMI 的「启动」。","After the check passes, setup creates the GugaEFMI shortcut. Use it for normal launches instead of the XXMI Launch button.","检查通过后会自动创建 GugaEFMI 快捷方式。日常请使用该快捷方式，不要直接点击 XXMI 的“启动”。"));
+        Console.WriteLine(SetupText.T("通過後自動建立 GugaEFMI 捷徑。日常使用 GugaEFMI，不直接按 XXMI 的「启动」。","After the check passes, setup creates the GugaEFMI shortcut. Use it for normal launches instead of the XXMI Start button.","检查通过后会自动创建 GugaEFMI 快捷方式。日常请使用该快捷方式，不要直接点击 XXMI 的“启动”。"));
     }
 }
