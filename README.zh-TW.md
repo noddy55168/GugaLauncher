@@ -24,13 +24,13 @@ GugaLauncher 使用 C# 開發，負責啟動前檢查與程序協調；mod 的�
 「個人研究」描述本專案的開發目的，「免費提供」描述作者的發布方式，**不新增禁止商用、販售或再散布的限制**，亦不縮減既有授權授予的權利。遊戲素材、商標、圖示與 mod 不因本工具的授權而取得再授權。
 
 > [!NOTE]
-> 此倉庫提供原始碼與腳本，不包含已編譯執行檔或 .NET Runtime。一般玩家請下載 GitHub Releases 的完整 ZIP，並依包內 README 操作。若要測試此原始碼版本，請先依[建置說明](docs/repository-layout.md)完成建置，再執行 Setup.cmd。日常使用生成的 GugaEFMI 捷徑，scripts/Start.cmd 為備用入口。
+> 此 Windows x64 測試包已包含程式與 .NET Runtime。完整解壓 ZIP 後執行 Setup.cmd。
 
 ## 使用前準備
 
 - Windows 64 位元環境。
 - 已安裝終末地及官方 **GRYPHLINK** 啟動器。
-- 已安裝 **XXMI 2.4.9**，並完成 EFMI 與所需 mod 的準備。本版會檢查 XXMI 執行檔版本 `2.4.9.0`，其他版本目前不接受。
+- 已安裝 **XXMI**，並完成 EFMI 與所需 mod 的準備。本版以 XXMI `2.4.9.0` 驗證；其他版本不會被擋下，只會在設定與啟動時顯示提示。若其他版本啟動異常，請回報顯示的版本。
 - 啟動時可以核准 Windows 管理員權限提示。
 
 交付包已包含 .NET Runtime，**不需要另外安裝 Python 或 .NET**。
@@ -41,7 +41,7 @@ GugaLauncher 使用 C# 開發，負責啟動前檢查與程序協調；mod 的�
 
 ### 1. 輸入三個安裝資料夾
 
-雙擊主資料夾中的 **`Setup.cmd`**，先選擇 1（English）、2（繁體中文）或 3（简体中文），再依序輸入以下資料夾：
+雙擊主資料夾中的 **`Setup.cmd`**，先選擇 1（English）、2（繁體中文）或 3（简体中文），再依序輸入以下資料夾。所選語言會保存，`Check.cmd`、`Instructions.cmd` 與 GugaEFMI 啟動視窗都會沿用；要更換語言請重跑 Setup。
 
 | 項目 | 絕對路徑範例 | 如何確認位置 |
 | --- | --- | --- |
@@ -136,7 +136,7 @@ PowerShell、管理員權限、未簽章檔案，以及原版 EFMI 用來載入 
 | `GugaEFMI.lnk` | 設定成功後產生的日常啟動捷徑 |
 | `scripts/Start.cmd` | 相同協同流程的備用啟動入口 |
 | `Instructions.cmd` | 重新顯示設定指引與命令 |
-| `Check.cmd` | 只檢查，不啟動遊戲 |
+| `Check.cmd` | 唯讀檢查已保存的資料夾與 XXMI 設定，不啟動遊戲；先顯示英文說明，再以設定語言顯示結果 |
 | `scripts/Offline-Tests.cmd` | 開發／排查使用的離線測試，不是啟動入口 |
 | `app/` | 倉庫僅收錄空白設定範本；建置後在此產生程式與 Runtime |
 | `src/` | C# 原始碼 |

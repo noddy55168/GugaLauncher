@@ -24,13 +24,13 @@ The project's existing license remains unchanged; see the included `LICENSE`. Th
 “Personal research” describes the project's development purpose, and “provided free of charge” describes the author's distribution policy. **These statements add no restrictions on commercial use, sale, or redistribution**, and do not reduce rights granted by the existing license. The tool's license does not relicense game assets, trademarks, icons, or mods.
 
 > [!NOTE]
-> This repository contains source code and scripts, not compiled executables or the .NET Runtime. Players should download the complete ZIP from GitHub Releases and follow its included README. To test this source version, first build it using the [build instructions](docs/repository-layout.md), then run Setup.cmd. Use the generated GugaEFMI shortcut for everyday use; scripts/Start.cmd is the backup entry.
+> This Windows x64 test package includes the program and .NET Runtime. Extract the whole ZIP and run Setup.cmd.
 
 ## Before you start
 
 - 64-bit Windows.
 - Endfield and the official **GRYPHLINK** launcher installed.
-- **XXMI 2.4.9** installed, with EFMI and your desired mods already prepared. This release checks for executable version `2.4.9.0`; other versions are currently rejected.
+- **XXMI** installed, with EFMI and your desired mods already prepared. Testing was done with XXMI `2.4.9.0`; other versions are accepted and only show a note during setup and startup. If startup fails on another version, report the version shown.
 - Ability to approve Windows administrator prompts.
 
 The package includes the .NET Runtime. **You do not need to install Python or .NET separately.**
@@ -41,7 +41,7 @@ Extract the entire ZIP to a permanent location before setup. Do not run files in
 
 ### 1. Enter three installation folders
 
-Double-click **`Setup.cmd`** in the main folder. Choose 1 (English), 2 (繁體中文), or 3 (简体中文), then enter the following folders:
+Double-click **`Setup.cmd`** in the main folder. Choose 1 (English), 2 (繁體中文), or 3 (简体中文), then enter the following folders. The language you choose is saved and also used by `Check.cmd`, `Instructions.cmd`, and the GugaEFMI launch window; run Setup again to change it.
 
 | Item | Example absolute path | How to identify the folder |
 | --- | --- | --- |
@@ -136,7 +136,7 @@ See [repository layout and build instructions](docs/repository-layout.md) and [t
 | `GugaEFMI.lnk` | Everyday shortcut generated after successful setup |
 | `scripts/Start.cmd` | Alternative entry point for the same coordinated workflow |
 | `Instructions.cmd` | Displays configuration instructions and the command again |
-| `Check.cmd` | Checks only; does not start the game |
+| `Check.cmd` | Read-only check of saved folders and XXMI settings; does not start the game. Shows an English description first, then results in your setup language |
 | `scripts/Offline-Tests.cmd` | Offline development/troubleshooting tests; not a launch entry point |
 | `app/` | Only the blank settings template is tracked; building generates the application and Runtime here |
 | `src/` | C# source code |

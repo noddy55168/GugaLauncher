@@ -29,7 +29,7 @@ internal sealed class WindowsHost(Settings settings) : ICoordinatorHost, IDispos
         settings.ValidateFiles();settings.ValidateXxmi();
         using var me=WindowsIdentity.GetCurrent();
         if(!new WindowsPrincipal(me).IsInRole(WindowsBuiltInRole.Administrator))
-            throw new InvalidOperationException("本機已知原生權限需求：請由使用者以管理員身分開啟協同入口；不自動提權。");
+            throw new InvalidOperationException(SetupText.T("需要管理員權限：請從 GugaEFMI 捷徑啟動並核准 UAC；本程式不會自行提權。","Administrator access is required. Start from the GugaEFMI shortcut and approve the UAC prompt; this program does not elevate itself.","需要管理员权限：请从 GugaEFMI 快捷方式启动并批准 UAC；本程序不会自行提权。"));
     }
     public IDisposable PrepareOfficial()
     {
@@ -63,7 +63,7 @@ internal sealed class WindowsHost(Settings settings) : ICoordinatorHost, IDispos
         start.ArgumentList.Add("--nogui");start.ArgumentList.Add("--xxmi");start.ArgumentList.Add("EFMI");
         start.Environment["GUGA_COORD_PIPE"]=pipeName;start.Environment["GUGA_COORD_NONCE"]=nonce;
         deadline=Stopwatch.StartNew();
-        xxmi=Process.Start(start)??throw new InvalidOperationException("XXMI 未建立。");
+        xxmi=Process.Start(start)??throw new InvalidOperationException(SetupText.T("XXMI 未能啟動。","XXMI could not be started.","XXMI 未能启动。"));
     }
     public void ReceiveCallback()
     {
@@ -77,21 +77,21 @@ internal sealed class WindowsHost(Settings settings) : ICoordinatorHost, IDispos
             var path=new StringBuilder(32768);uint size=32768;
             Native.Require(Native.QueryFullProcessImageNameW(client,0,path,ref size),"Read callback image");
             if(!path.ToString().Equals(Environment.ProcessPath,StringComparison.OrdinalIgnoreCase))
-                throw new InvalidOperationException("回呼不是本版協同工具。");
+                throw new InvalidOperationException(SetupText.T("回呼不是本版協同工具。","The callback did not come from this GugaLauncher.","回调不是本版协同工具。"));
         }
         var reader=new StreamReader(pipe,Encoding.UTF8,false,1024,true);
         string request=reader.ReadLineAsync(timeout.Token).AsTask().GetAwaiter().GetResult()??"";
         if(request.Length!=nonce.Length || !CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(request),Encoding.ASCII.GetBytes(nonce)))
-            throw new InvalidOperationException("回呼不屬於本次啟動。");
+            throw new InvalidOperationException(SetupText.T("回呼不屬於本次啟動。","The callback does not belong to this launch.","回调不属于本次启动。"));
         if(deadline!.Elapsed>TimeSpan.FromSeconds(20)||xxmi!.HasExited)
-            throw new InvalidOperationException("XXMI 已退出或回呼逾時；不建立遊戲。");
+            throw new InvalidOperationException(SetupText.T("XXMI 已退出或回呼逾時；不建立遊戲。","XXMI exited or the callback timed out. The game was not created.","XXMI 已退出或回调超时；不创建游戏。"));
         reply=new StreamWriter(pipe,new UTF8Encoding(false),1024,true){AutoFlush=true};
     }
     public uint CreateGame()
     {
         parent!.CheckAlive();
         if(deadline!.Elapsed>TimeSpan.FromSeconds(20)||xxmi!.HasExited)
-            throw new InvalidOperationException("派送已失效，拒絕延遲建立遊戲。");
+            throw new InvalidOperationException(SetupText.T("派送已失效，拒絕延遲建立遊戲。","The XXMI dispatch has expired. The game will not be created late.","派送已失效，拒绝延迟创建游戏。"));
         RejectExistingGame();
         uint pid=GameCreation.Create(settings.GameExe,parent);
         // 遊戲已建立後即使回覆失敗也保留程序，不回滾或重試。
@@ -109,7 +109,7 @@ internal sealed class WindowsHost(Settings settings) : ICoordinatorHost, IDispos
         string name=Environment.GetEnvironmentVariable("GUGA_COORD_PIPE")??"";
         string token=Environment.GetEnvironmentVariable("GUGA_COORD_NONCE")??"";
         if(!name.StartsWith("GugaLauncher-",StringComparison.Ordinal)||name.Length>80||token.Length!=64)
-            throw new InvalidOperationException("缺少前置檢查會話。請從本版 GugaEFMI 捷徑啟動，不要直接按原版啟動鈕。");
+            throw new InvalidOperationException(SetupText.T("缺少前置檢查會話。請從本版 GugaEFMI 捷徑啟動，不要直接按原版啟動鈕。","No preflight session found. Start from the GugaEFMI shortcut instead of the original XXMI Start button.","缺少前置检查会话。请从本版 GugaEFMI 快捷方式启动，不要直接点击原版启动按钮。"));
         using var pipe=new NamedPipeClientStream(".",name,PipeDirection.InOut,PipeOptions.Asynchronous|PipeOptions.CurrentUserOnly);
         using var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(10));
         pipe.ConnectAsync(timeout.Token).GetAwaiter().GetResult();
@@ -117,7 +117,7 @@ internal sealed class WindowsHost(Settings settings) : ICoordinatorHost, IDispos
         using var reader=new StreamReader(pipe,Encoding.UTF8,false,1024,true);
         writer.WriteLine(token);
         string result=reader.ReadLineAsync(timeout.Token).AsTask().GetAwaiter().GetResult()??"";
-        if(!result.StartsWith("CREATED:",StringComparison.Ordinal))throw new InvalidOperationException("協同未完成，請查看本版日誌。");
+        if(!result.StartsWith("CREATED:",StringComparison.Ordinal))throw new InvalidOperationException(SetupText.T(@"協同未完成，請查看 app\local-errors.log。",@"Coordination did not complete. See app\local-errors.log.",@"协同未完成，请查看 app\local-errors.log。"));
     }
 }
 /// <summary>只建立遊戲，注入與 mod 完全交回原版 EFMI；只釋放自己取得的 handle。</summary>
@@ -132,7 +132,7 @@ internal static class GameCreation
     public static uint Create(string exe,ParentLease parent)
     {
         nuint size=0;Native.InitializeProcThreadAttributeList(0,1,0,ref size);
-        if(size==0)throw new InvalidOperationException("無法配置啟動屬性。");
+        if(size==0)throw new InvalidOperationException(SetupText.T("無法配置啟動屬性。","Could not allocate process start attributes.","无法配置启动属性。"));
         nint list=Marshal.AllocHGlobal(checked((int)size)),value=Marshal.AllocHGlobal(nint.Size);bool initialized=false;
         try
         {

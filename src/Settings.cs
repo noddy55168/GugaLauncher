@@ -1,8 +1,8 @@
 using System.Text.Json;
 namespace GugaLauncher;
 
-/// <summary>只保存協同所需的安裝資料夾，不包含 mod、注入器或 XXMI 設定副本。</summary>
-internal sealed record Settings(string XxmiFolder, string GameFolder, string OfficialFolder)
+/// <summary>只保存協同所需的安裝資料夾與介面語言，不包含 mod、注入器或 XXMI 設定副本。舊設定檔沒有 Language 時沿用系統語言。</summary>
+internal sealed record Settings(string XxmiFolder, string GameFolder, string OfficialFolder, string? Language=null)
 {
     public static string FilePath => Path.Combine(AppContext.BaseDirectory,"settings.json");
     public string XxmiExe => ExistingFile(Path.Combine(XxmiFolder,"Resources","Bin","XXMI Launcher.exe"));
@@ -13,8 +13,12 @@ internal sealed record Settings(string XxmiFolder, string GameFolder, string Off
         .Where(p=>p.Version is not null && File.Exists(Path.Combine(p.Path,"Games.exe")))
         .OrderByDescending(p=>p.Version).Select(p=>ExistingFile(Path.Combine(p.Path,"Games.exe"))).FirstOrDefault()
         ?? throw new InvalidDataException(SetupText.T("找不到官方版本資料夾中的 Games.exe。","Games.exe was not found in the official launcher's version folders.","在官方启动器的版本文件夹中找不到 Games.exe。"));
-    public static Settings Load() => JsonSerializer.Deserialize<Settings>(File.ReadAllText(ExistingFile(FilePath)))
-        ?? throw new InvalidDataException(SetupText.T("請先執行 Setup.cmd。","Run Setup.cmd first.","请先运行 Setup.cmd。"));
+    public static Settings Load()
+    {
+        if(!File.Exists(FilePath)) throw new InvalidDataException(SetupText.T("尚未設定，請先執行 Setup.cmd。","Setup has not been completed. Run Setup.cmd first.","尚未设置，请先运行 Setup.cmd。"));
+        return JsonSerializer.Deserialize<Settings>(File.ReadAllText(ExistingFile(FilePath)))
+            ?? throw new InvalidDataException(SetupText.T("請先執行 Setup.cmd。","Run Setup.cmd first.","请先运行 Setup.cmd。"));
+    }
     public void ValidateFiles(){ _=XxmiExe;_=GameExe;_=LauncherExe;_=OfficialExe; }
     /// <summary>拒絕重新解析點，不將使用者路徑拼入 shell 命令。</summary>
     public static string ExistingFile(string path)
@@ -52,6 +56,9 @@ internal sealed record Settings(string XxmiFolder, string GameFolder, string Off
             if(imp.TryGetProperty(key,out var value)&&value.ValueKind==JsonValueKind.True)
                 throw new InvalidDataException(SetupText.T("原型請先在 XXMI 關閉額外命令／DLL：","Under Advanced, uncheck "+ (key switch {"run_pre_launch_enabled"=>"Pre-Launch Command", "run_post_load_enabled"=>"Post-Load Command", _=>"Inject Libraries"})+". Setting: ","请先在 XXMI 中关闭额外命令或 DLL 选项：")+key);
         string version=System.Diagnostics.FileVersionInfo.GetVersionInfo(XxmiExe).FileVersion??"";
-        if(version!="2.4.9.0") throw new InvalidDataException(SetupText.T("目前原型僅核對 XXMI 2.4.9.0，其他版本需重新評估。","This version has only been verified with XXMI 2.4.9.0.","当前版本仅验证过 XXMI 2.4.9.0。"));
+        // 不限制版本：只在非已驗證版本時提示，實際設定欄位錯誤才會擋下。
+        if(version!=VerifiedXxmiVersion)
+            ConsoleGuide.Write(SetupText.T($"提示：偵測到 XXMI {version}，已驗證版本為 {VerifiedXxmiVersion}；仍會繼續。若啟動異常，請先回報此版本。",$"Note: detected XXMI {version}; verified version is {VerifiedXxmiVersion}. Continuing anyway. If startup fails, report this version.",$"提示：检测到 XXMI {version}，已验证版本为 {VerifiedXxmiVersion}；仍会继续。若启动异常，请先反馈此版本。"),ConsoleColor.DarkYellow);
     }
+    public const string VerifiedXxmiVersion="2.4.9.0";
 }

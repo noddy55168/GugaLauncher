@@ -18,6 +18,8 @@ internal static class OfflineTests
     private sealed class Lease(Action close):IDisposable{public void Dispose()=>close();}
     public static void Run()
     {
+        // 斷言文字以繁中為準；測試不讀取玩家 settings.json。
+        SetupText.Select("zh-TW");
         foreach(string failure in new[]{"game","xxmi","config","permissions","race-before-xxmi","timeout","bad-nonce","xxmi-exit","race-before-game"})
         {
             var fake=new Fake{Fail=failure};bool rejected=false;
@@ -45,6 +47,15 @@ internal static class OfflineTests
         try{Program.ReviewSetup(new StringReader(""),new StringWriter(),()=>throw new Exception("must not validate"));}
         catch(OperationCanceledException){cancelled=true;}
         Assert(cancelled,"setup EOF cancels without validation");
+        var legacy=System.Text.Json.JsonSerializer.Deserialize<Settings>("{\"XxmiFolder\":\"a\",\"GameFolder\":\"b\",\"OfficialFolder\":\"c\"}")!;
+        Assert(legacy.Language is null,"legacy settings without language still load");
+        var saved=System.Text.Json.JsonSerializer.Deserialize<Settings>(System.Text.Json.JsonSerializer.Serialize(new Settings("a","b","c","en"),new System.Text.Json.JsonSerializerOptions{IgnoreReadOnlyProperties=true}))!;
+        Assert(saved.Language=="en","language saved with settings");
+        foreach(var (code,expected) in new[]{("en","B"),("zh-TW","A"),("zh-CN","C")})
+        {SetupText.Select(code);Assert(SetupText.T("A","B","C")==expected,code+" text selected");}
+        bool langRejected=false;try{SetupText.Select("fr");}catch(ArgumentException){langRejected=true;}
+        Assert(langRejected&&SetupText.Language=="zh-CN","unsupported language rejected");
+        SetupText.Select("zh-TW");
         Console.WriteLine($"PASS: {assertions} offline assertions; no game/XXMI launch, injection, or termination.");
     }
 }

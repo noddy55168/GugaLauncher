@@ -36,7 +36,7 @@ internal sealed class ParentLease : IDisposable
     {
         expectedPath = Settings.ExistingFile(expectedPath);
         if (!System.IO.Path.GetFileName(expectedPath).Equals("Games.exe", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("Official executable must be Games.exe");
+            throw new InvalidOperationException(SetupText.T("官方程序必須是 Games.exe。","The official executable must be Games.exe.","官方程序必须是 Games.exe。"));
         Native.Require(Native.ProcessIdToSessionId((uint)Environment.ProcessId, out uint session), "Current session");
         using var me = WindowsIdentity.GetCurrent();
         var accepted = new List<ParentLease>();
@@ -53,7 +53,7 @@ internal sealed class ParentLease : IDisposable
                     var id = ReadIdentity(handle, (uint)process.Id);
                     if (!id.Path.Equals(expectedPath, StringComparison.OrdinalIgnoreCase)) continue;
                     if (id.Session != session || id.Sid != me.User?.Value)
-                        throw new InvalidOperationException("Parent user/session differs");
+                        throw new InvalidOperationException(SetupText.T("官方啟動器由其他使用者或工作階段執行；請以同一個 Windows 帳號開啟。","The official launcher is running under another user or session. Open it with the same Windows account.","官方启动器由其他用户或会话运行；请使用同一个 Windows 账户打开。"));
                     file = new FileStream(expectedPath, FileMode.Open, FileAccess.Read, FileShare.Read);
                     string thumb = VerifySignature(expectedPath);
                     var lease = new ParentLease(handle, id, file, thumb);
@@ -63,7 +63,7 @@ internal sealed class ParentLease : IDisposable
                 }
                 finally { file?.Dispose(); handle?.Dispose(); }
             }
-            if (accepted.Count != 1) throw new InvalidOperationException($"Expected one official parent, found {accepted.Count}");
+            if (accepted.Count != 1) throw new InvalidOperationException(accepted.Count==0?SetupText.T("官方啟動器尚未就緒（找不到 Games.exe 程序）；請先完成登入或更新再試。","The official launcher is not ready (Games.exe is not running). Finish signing in or updating, then try again.","官方启动器尚未就绪（找不到 Games.exe 进程）；请先完成登录或更新再试。"):SetupText.T("偵測到多個官方 Games.exe 程序；請只保留一個官方啟動器。","More than one official Games.exe process was found. Keep only one official launcher open.","检测到多个官方 Games.exe 进程；请只保留一个官方启动器。"));
             var result = accepted[0]; accepted.Clear(); return result;
         }
         finally { foreach (var lease in accepted) lease.Dispose(); }
@@ -74,7 +74,7 @@ internal sealed class ParentLease : IDisposable
         uint wait = Native.WaitForSingleObject(Handle, 0);
         Native.Require(wait != uint.MaxValue, "Check parent lifetime");
         if (wait != 258 || ReadIdentity(Handle, Identity.Pid) != Identity)
-            throw new InvalidOperationException("Borrowed parent exited or changed");
+            throw new InvalidOperationException(SetupText.T("官方啟動器在啟動途中已關閉或變更。","The official launcher closed or changed during startup.","官方启动器在启动途中已关闭或变更。"));
     }
 
     /// <summary>沿用已實測的系統 Authenticode 驗證；憑證存在本身不代表簽章有效。</summary>
@@ -102,7 +102,7 @@ internal sealed class ParentLease : IDisposable
         using var json = JsonDocument.Parse(output.Result);
         string thumb = json.RootElement.GetProperty("Thumbprint").GetString()?.ToUpperInvariant() ?? "";
         if (json.RootElement.GetProperty("Status").GetString() != "Valid" || !AllowedThumbprints.Contains(thumb))
-            throw new InvalidOperationException("Official signature/fingerprint mismatch");
+            throw new InvalidOperationException(SetupText.T("官方啟動器的數位簽章或憑證指紋不符。","The official launcher's digital signature or certificate thumbprint does not match.","官方启动器的数字签名或证书指纹不符。"));
         return thumb;
     }
 
